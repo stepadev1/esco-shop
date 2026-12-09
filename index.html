@@ -210,6 +210,21 @@ nav a{position:relative}nav a::after{content:"";position:absolute;left:0;right:1
 .bnum{font-family:var(--fd);font-size:clamp(34px,6vw,60px);font-weight:900;line-height:1.1;background:linear-gradient(90deg,var(--pk),var(--bl));-webkit-background-clip:text;background-clip:text;color:transparent}
 .bres.no{color:var(--pk)}
 @media(max-width:760px){.bn2{grid-template-columns:1fr}}
+.pi{perspective:700px;overflow:visible}
+.pi::before{content:"";position:absolute;left:22%;right:22%;bottom:6px;height:12px;background:radial-gradient(closest-side,rgba(0,0,0,.55),transparent);filter:blur(3px);pointer-events:none}
+.pimg{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);object-fit:contain;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .2s ease-out;filter:drop-shadow(0 14px 14px rgba(8,3,32,.75)) drop-shadow(0 0 16px rgba(122,59,255,.5)) brightness(.93);animation:bob 4.6s ease-in-out infinite;user-select:none;pointer-events:none}
+@keyframes bob{50%{translate:0 -7px}}
+.p:nth-child(3n+2) .pimg{animation-delay:-1.5s}.p:nth-child(3n) .pimg{animation-delay:-2.9s}
+.pi::after{content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.16),transparent 55%)}
+.p:hover .pi::after{opacity:1}
+.mph{aspect-ratio:1/1.05;border-radius:14px;display:grid;place-items:center;perspective:900px;position:relative;touch-action:none;overflow:hidden;background:radial-gradient(circle at 50% 60%,rgba(255,43,214,.28),transparent 65%)}
+.mph[hidden]{display:none}
+.mph::before{content:"";position:absolute;width:72%;aspect-ratio:1;border-radius:50%;border:2px dashed rgba(34,211,255,.4);box-shadow:0 0 40px rgba(122,59,255,.5) inset,0 0 40px rgba(255,43,214,.25);animation:spin 16s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.mph img{position:relative;max-width:84%;max-height:84%;object-fit:contain;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .15s ease-out;filter:drop-shadow(0 24px 22px rgba(8,3,32,.8)) drop-shadow(0 0 28px rgba(122,59,255,.6)) brightness(.95);animation:bob 5s ease-in-out infinite;pointer-events:none;user-select:none}
+.hf{position:absolute;z-index:2;right:5%;top:14%;bottom:14%;width:46%;display:flex;align-items:flex-end;justify-content:center;gap:2%;pointer-events:none}
+.hf img{height:100%;max-width:46%;object-fit:contain;animation:bob 5s ease-in-out infinite;filter:drop-shadow(0 20px 20px rgba(8,3,32,.7)) drop-shadow(0 0 26px rgba(122,59,255,.55))}
+@media(max-width:900px){.hf{width:92%;right:4%;top:48%;bottom:12%}}
 </style>
 </head>
 <body>
@@ -262,7 +277,7 @@ nav a{position:relative}nav a::after{content:"";position:absolute;left:0;right:1
 <p id="om" style="font-size:13px;margin-top:8px"></p>
 </aside>
 
-<div id="mv"><div class="mb"><button class="btn o" id="mx">✕</button><canvas id="mc"></canvas><div class="mi"><h3 id="mt"></h3><p id="md" class="mut"></p><small id="ms" class="mut"></small><div class="pr" id="mpr" style="font-weight:800;font-size:22px;color:var(--bl)"></div><div id="ml" class="sl"></div><button class="btn" id="ma">Все магазины</button><p class="mut hint">Потяните, чтобы покрутить · колёсико — приблизить</p></div></div></div>
+<div id="mv"><div class="mb"><button class="btn o" id="mx">✕</button><canvas id="mc"></canvas><div id="mp" class="mph" hidden><img id="mpi" alt="" draggable="false"></div><div class="mi"><h3 id="mt"></h3><p id="md" class="mut"></p><small id="ms" class="mut"></small><div class="pr" id="mpr" style="font-weight:800;font-size:22px;color:var(--bl)"></div><div id="ml" class="sl"></div><button class="btn" id="ma">Все магазины</button><p class="mut hint">Проведите по фото, чтобы наклонить</p></div></div></div>
 
 <div id="adm"><div class="w">
 <div class="ah"><b class="neon" style="font-size:20px">Админ-панель</b>
@@ -301,8 +316,8 @@ function renderPub(){
 const cs=[...CATS,...[...new Set(D.products.map(x=>x.c))].filter(c=>!CATS.includes(c))];
 $("#cats").innerHTML=cs.map(c=>CTI[c]?`<div class="ct ph rv" data-c="${esc(c)}"><img src="${CTI[c]}" alt="${esc(c)}" draggable="false"><b class="vh">${esc(c)}</b></div>`:`<div class="ct rv" data-c="${esc(c)}"><b>${esc(c)}</b><i class="ch">›</i></div>`).join("");
 $("#ht").textContent=Q?"Результаты поиска":cat==="Все"?"Хиты продаж":cat;$("#hr").hidden=cat==="Все"&&!Q;
-$("#grid").innerHTML=D.products.filter(x=>(cat==="Все"?(Q||x.hit!==false):x.c===cat)&&(!Q||(x.n+" "+x.d+" "+x.c).toLowerCase().includes(Q))).map(x=>{const k=D.stores.filter(s=>qty(x.id,s.id)>0).length;
-return `<div class="p rv" data-id="${esc(x.id)}"><div class="pi" data-i="${esc(x.id)}"><canvas></canvas><span class="em">${esc(x.e)}</span></div><small class="tp">${esc(x.c)}</small><b>${esc(x.n)}</b><small>${esc(x.d)}</small><small class="${k?"ok":"no"}">${k?"В наличии в "+k+" из "+D.stores.length+" точек":"Нет в наличии"}</small><div class="pr">${fmt(x.p)}</div><button class="btn" data-o="${esc(x.id)}">Подробнее</button></div>`}).join("");
+$("#grid").innerHTML=D.products.filter(x=>(cat==="Все"?(Q||x.hit!==false):x.c===cat)&&(!Q||(x.n+" "+x.d+" "+x.c).toLowerCase().includes(Q))).map(x=>{const k=D.stores.filter(s=>qty(x.id,s.id)>0).length,src=x.im&&PIM[x.im]?PIM[x.im][0]:(x.img||"");
+return `<div class="p rv" data-id="${esc(x.id)}"><div class="pi" data-i="${esc(x.id)}">${src?`<img class="pimg" src="${src}" alt="${esc(x.n)}" draggable="false">`:`<canvas></canvas><span class="em">${esc(x.e)}</span>`}</div><small class="tp">${esc(x.c)}</small><b>${esc(x.n)}</b><small>${esc(x.d)}</small><small class="${k?"ok":"no"}">${k?"В наличии в "+k+" из "+D.stores.length+" точек":"Нет в наличии"}</small><div class="pr">${fmt(x.p)}</div><button class="btn" data-o="${esc(x.id)}">Подробнее</button></div>`}).join("");
 $("#nl").innerHTML=D.news.map(n=>`<div class="n rv"><time>${esc(n.t)}</time><h4>${esc(n.h)}</h4><p>${esc(n.x)}</p></div>`).join("");
 $("#st").innerHTML=D.stores.map((s,i)=>{const l=D.products.filter(p=>qty(p.id,s.id)>0);
 return `<details class="rv"><summary><b>Esco Shop №${i+1}</b><span>${esc(s.a)}</span>${s.t?`<span>${esc(s.t)}</span>`:""}<span>${esc(s.h)}${s.r?" · ★ "+esc(s.r):""}</span></summary><ul>${l.length?l.map(p=>`<li><span style="display:inline">${esc(p.n)}</span><b>${qty(p.id,s.id)} шт</b></li>`).join(""):"<li>Сейчас ничего нет в наличии</li>"}</ul><a class="mlk" href="https://yandex.ru/maps/?text=${encodeURIComponent("Escoshop Нижнекамск "+s.a)}" target="_blank" rel="noopener">Открыть на карте</a></details>`}).join("");
@@ -433,9 +448,11 @@ H={cv:$("#hc"),sc:sc,gs:gs,v:SL.map(()=>0),px:0,vis:true};
 new IntersectionObserver(es=>{H.vis=es[0].isIntersecting}).observe(H.cv);
 document.addEventListener("pointermove",e=>{H.px=e.clientX/innerWidth*2-1})}
 function go(i){cur=(i+SL.length)%SL.length;document.querySelectorAll("#bn .sd").forEach((n,k)=>n.classList.toggle("on",k===cur));document.querySelectorAll("#dots i").forEach((n,k)=>n.classList.toggle("on",k===cur));clearInterval(tmr);tmr=setInterval(()=>{if(!$("#bn").matches(":hover"))go(cur+1)},6500)}
-function bind(){items=[];cits=[];if(!initR())return reveal();initHero();
+function tiltInit(el){el.onpointermove=e=>{const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;el.style.setProperty("--ry",x*26+"deg");el.style.setProperty("--rx",-y*22+"deg");el.style.setProperty("--mx",(x+.5)*100+"%");el.style.setProperty("--my",(y+.5)*100+"%")};el.onpointerleave=()=>{el.style.setProperty("--rx","0deg");el.style.setProperty("--ry","0deg")}}
+function heroFallback(){if($("#bn .hf"))return;document.querySelectorAll("#bn .sd").forEach((sd,i)=>{const d=document.createElement("div");d.className="hf";d.innerHTML=SL[i].k.filter(k=>k.startsWith("img:")).map(k=>'<img alt="" src="'+IMGS[k.slice(4)][0]+'">').join("");sd.appendChild(d)})}
+function bind(){items=[];cits=[];document.querySelectorAll("#grid .pi").forEach(el=>{if(el.querySelector(".pimg"))tiltInit(el)});if(!initR()){heroFallback();return reveal()}initHero();
 ioV=ioV||new IntersectionObserver(es=>es.forEach(e=>{if(e.target._it)e.target._it.vis=e.isIntersecting}),{rootMargin:"80px"});ioV.disconnect();
-document.querySelectorAll("#grid .pi").forEach((el,k)=>{const p=D.products.find(x=>x.id===el.dataset.i);if(!p)return;
+document.querySelectorAll("#grid .pi").forEach((el,k)=>{const p=D.products.find(x=>x.id===el.dataset.i);if(!p||el.querySelector(".pimg"))return;
 const sc=mkScene(1.4,32,5.2),g=modelFor(p);sc.s.add(g);
 const it={el:el,cv:el.querySelector("canvas"),sc:sc,g:g,vis:false,ph:k*1.3,ry:k*.7,tx:0,ty:0,cx:0,cy:0};el._it=it;items.push(it);ioV.observe(el);
 el.onpointermove=e=>{const r=el.getBoundingClientRect();it.tx=(e.clientX-r.left)/r.width*2-1;it.ty=(e.clientY-r.top)/r.height*2-1};el.onpointerleave=()=>{it.tx=it.ty=0}});
@@ -456,13 +473,15 @@ it.g.children.forEach((m,i)=>{const o=i-(n-1)/2;m.position.set(o*sp,Math.sin(t/8
 if(H&&H.vis)heroFrame(t,dt);
 if(MV&&MV.open){const m=MV;if(m.g.userData.img){if(!m.dr)m.ry*=1-Math.min(1,dt*1.5)}else if(!m.dr){m.ry+=m.vx*dt;m.vx+=((reduce?0:.8)-m.vx)*Math.min(1,dt*1.6)}m.g.rotation.y=m.ry+(m.g.userData.img&&!reduce?Math.sin(t/1100)*.35:0);m.g.rotation.x=m.rx;m.sc.c.position.z+=(m.z-m.sc.c.position.z)*.12;draw($("#mc"),m.sc.s,m.sc.c)}}
 function stockHTML(p){return D.stores.map(s=>({s:s,q:qty(p.id,s.id)})).sort((a,b)=>(b.q>0)-(a.q>0)||b.q-a.q).map(o=>`<div class="sr ${o.q>0?(o.q<3?"lo":"ok"):"no"}"><div><b>${esc(o.s.a)}</b><small>${esc(o.s.t||"")}</small></div><div class="sq">${o.q>0?o.q+" шт":"нет"}</div><a href="https://yandex.ru/maps/?text=${encodeURIComponent("Escoshop Нижнекамск "+o.s.a)}" target="_blank" rel="noopener">на карте</a></div>`).join("")}
-function openMv(id){if(!R)return;const p=D.products.find(x=>x.id===id);if(!p)return;
-const sc=mkScene(1.25,32,5),g=modelFor(p);sc.s.add(g);MV={open:true,p:p,sc:sc,g:g,ry:g.userData.img?3:0,rx:.15,vx:g.userData.img?0:14,dr:false,z:5};
+function openMv(id){const p=D.products.find(x=>x.id===id);if(!p)return;const src=p.im&&PIM[p.im]?PIM[p.im][0]:(p.img||"");
+$("#mc").style.display=src?"none":"";$("#mp").hidden=!src;let sc,g;
+if(src){$("#mpi").src=src;MV={open:false,p:p}}else{if(!R)return;sc=mkScene(1.25,32,5);g=modelFor(p);sc.s.add(g);MV={open:true,p:p,sc:sc,g:g,ry:0,rx:.15,vx:14,dr:false,z:5}}
 const k=D.stores.filter(s=>qty(p.id,s.id)>0).length;
 $("#mt").textContent=p.n;$("#md").textContent=p.d;$("#ms").textContent=k?"В наличии в "+k+" из "+D.stores.length+" точек":"Нет в наличии";$("#mpr").textContent=fmt(p.p);$("#ml").innerHTML=stockHTML(p);$("#mv").classList.add("open")}
 function closeMv(){$("#mv").classList.remove("open");if(MV)MV.open=false}
 function pop(){const b=$("#cn");b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}
 let rpt=0;const rpd=()=>{clearTimeout(rpt);rpt=setTimeout(renderPub,250)};
+{const mp=$("#mp"),tl=e=>{const r=mp.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;mp.style.setProperty("--ry",x*36+"deg");mp.style.setProperty("--rx",-y*30+"deg")};mp.onpointermove=tl;mp.onpointerdown=e=>{mp.setPointerCapture(e.pointerId);tl(e)};mp.onpointerleave=()=>{mp.style.setProperty("--rx","0deg");mp.style.setProperty("--ry","0deg")}}
 {const mc=$("#mc");let lx=0,ly=0;
 mc.onpointerdown=e=>{if(!MV)return;MV.dr=true;lx=e.clientX;ly=e.clientY;mc.setPointerCapture(e.pointerId);mc.style.cursor="grabbing"};
 mc.onpointermove=e=>{if(!MV||!MV.dr)return;const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;MV.ry+=dx*.012;MV.rx=Math.max(-1,Math.min(1,MV.rx+dy*.01));MV.vx=dx*.36};
